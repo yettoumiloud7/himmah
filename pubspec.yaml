@@ -1,0 +1,156 @@
+name: himmah
+description: "Himmah (هِمّة) — a personal life operating system integrating worship, habits, learning, health, and shared accountability."
+publish_to: "none"
+
+# Application version. Format: <semantic-version>+<build-number>.
+# The build number is incremented on every store release (see CI/CD Strategy).
+version: 0.1.0+1
+
+# ---------------------------------------------------------------------------
+# SDK / toolchain constraints
+# ---------------------------------------------------------------------------
+# Flutter 3.44 bundles Dart 3.12.
+#
+# The Dart floor is >=3.9.0, NOT 3.8.0: the code-generation toolchain now sits on
+# `analyzer 9.x` (see the dev_dependencies block), which is not available to older
+# SDKs. Declaring 3.8 would be a promise this project cannot keep. This costs
+# nothing in practice — Flutter 3.44 ships Dart 3.12, well above the floor.
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+# ---------------------------------------------------------------------------
+# Runtime dependencies
+# ---------------------------------------------------------------------------
+# Principle (per project rules): we only add a dependency in the milestone that
+# first needs it — no speculative packages, no unused weight. This list is the
+# Milestone 0 foundation set. Feature-specific packages (charts, animations,
+# notifications scheduling, etc.) are added in the milestones that introduce them.
+#
+# Version note: caret (^) constraints below reflect the latest stable majors known
+# at authoring time. The Firebase (FlutterFire) packages in particular release
+# frequently, occasionally with breaking native-SDK bumps. After cloning, run
+# `flutter pub get` then `flutter pub outdated` to confirm; the bootstrap/init code
+# in this project uses only the stable, long-consistent API surface of these packages.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # --- State management & dependency injection (ADR-003, ADR-009) ---
+  # Riverpod 3.x runtime: `Ref` has no generic, `Notifier`/`AsyncNotifier` replace
+  # the removed `FamilyNotifier`, legacy providers live in `.../legacy.dart`.
+  # ADR-003 (Riverpod) and ADR-009 (Riverpod-as-DI) are unchanged.
+  #
+  # `riverpod_annotation` is on the 4.x line because it is version-locked to
+  # `riverpod_generator` 4.x (the analyzer-9 generation — see dev_dependencies).
+  # The annotation major does not imply a Riverpod-runtime major: the runtime is
+  # still Riverpod 3.
+  flutter_riverpod: ^3.3.2
+  riverpod_annotation: ^4.0.0
+
+  # --- Navigation (ADR-004) ---
+  # Feature-complete; `StatefulShellRoute.indexedStack` backs the 5-tab shell.
+  go_router: ^16.0.0 # declarative routing (ADR-004); 16.x is current stable
+
+  # --- Local / offline-first storage (ADR-005, ADR-010) ---
+  # `hive_ce` is the actively-maintained, drop-in continuation of Hive. The public
+  # API (`Hive`, `Box`, `TypeAdapter`) is unchanged, so ADR-005's intent holds.
+  # NOTE: only the *runtime* is used. `hive_ce_generator` is deliberately NOT a
+  # dependency — all 7 TypeAdapters are hand-written (Task 7 decision: aggregate-
+  # level adapters with an explicit, append-only field-index law). Keeping the
+  # generator would add an unused member to the analyzer cluster for zero benefit.
+  hive_ce: ^2.0.0
+  hive_ce_flutter: ^2.0.0
+
+  # --- Secure storage (Privacy & Security model) ---
+  # Holds the AES key for the encrypted Hive box and other sensitive credentials
+  # in the platform keystore / keychain — never in plain preferences.
+  flutter_secure_storage: ^9.2.0
+
+  # --- Firebase backend (ADR-002) ---
+  firebase_core: ^3.0.0
+  firebase_auth: ^5.0.0
+  cloud_firestore: ^5.0.0
+  firebase_storage: ^12.0.0
+  firebase_messaging: ^15.0.0
+  firebase_crashlytics: ^4.0.0
+  firebase_analytics: ^11.0.0
+  firebase_remote_config: ^5.0.0
+
+  # --- Connectivity (offline-first; feeds the sync engine, ADR-010) ---
+  connectivity_plus: ^6.0.0
+
+  # --- Cross-cutting utilities ---
+  equatable: ^2.0.7 # value equality for hand-written value objects & Failure types
+  freezed_annotation: ^3.0.0 # immutable Domain entities/unions (generator is dev-pinned)
+  uuid: ^4.5.0 # UUIDv7 client-generated IDs (Database Architecture §2.2)
+  json_annotation: ^4.9.0 # DTO serialization annotations (generator is dev-pinned)
+  collection: ^1.18.0 # deep equality for sync field-deltas (Stack Lock rev 1.5)
+  logger: ^2.4.0 # structured logging wrapper (routed to Crashlytics in release)
+  intl: ^0.20.0 # i18n/number/date formatting (Arabic-first locale support)
+
+# ---------------------------------------------------------------------------
+# Development-only dependencies
+# ---------------------------------------------------------------------------
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  # --- Lint baseline (intentionally a RANGE — Technology Stack Lock §2.4) ---
+  # flutter_lints has no build/analyzer coupling; new majors are low-risk opt-ins.
+  flutter_lints: ^5.0.0
+
+  # =========================================================================
+  # CODE-GENERATION TOOLCHAIN — the "analyzer 9" cluster
+  # Technology Stack Lock §2.5, rev 1.6.
+  #
+  # THE LAW: every package below shares a transitive `analyzer` dependency and
+  # they resolve together ONLY if they agree on its major version. This project
+  # is standardized on **analyzer 9.x**:
+  #
+  #   build_runner        -> analyzer 9  (generator host)
+  #   freezed 3.2.5+      -> analyzer 9
+  #   json_serializable   -> analyzer 9  (6.11.3+)
+  #   riverpod_generator  -> analyzer 9  (4.0.1+)   <-- the version that fixes it
+  #
+  # The previous baseline pinned riverpod_generator to 3.x, which caps analyzer at
+  # <9.0.0 and is therefore mutually exclusive with freezed 3.2.5. Resolution:
+  # move riverpod_generator UP to the 4.x line rather than downgrading freezed.
+  #
+  # DELIBERATELY ABSENT (removed rev 1.6 — see the Stack Lock for full reasoning):
+  #   * hive_ce_generator — unused; every TypeAdapter is hand-written.
+  #   * custom_lint + riverpod_lint — riverpod_lint has migrated to the
+  #     `analysis_server_plugin` system and is configured in analysis_options.yaml,
+  #     NOT as a pubspec dependency. It therefore no longer participates in version
+  #     solving at all. It is re-introduced in Milestone 1, when the first Riverpod
+  #     providers exist for it to lint (today it would lint nothing).
+  #
+  # UPGRADE RULE: bump this cluster as ONE batch, never individually.
+  # Exact pins are captured from `pubspec.lock` after the first successful resolve:
+  #   1. flutter pub get
+  #   2. copy each resolved version from pubspec.lock into the lines below
+  #   3. commit pubspec.yaml AND pubspec.lock
+  # =========================================================================
+  build_runner: ^2.10.0
+  freezed: ^3.2.5
+  json_serializable: ^6.11.3
+  riverpod_generator: ^4.0.0
+
+  # --- Testing (caret; no codegen, low blast radius) ---
+  mocktail: ^1.0.4
+
+# ---------------------------------------------------------------------------
+# Flutter-specific configuration
+# ---------------------------------------------------------------------------
+flutter:
+  uses-material-design: true
+  # generate: true enables gen-l10n from ARB files. Localization assets and the
+  # l10n.yaml configuration are introduced in Milestone 1 (Identity & Shell),
+  # at which point this flag begins producing the AppLocalizations API.
+  generate: true
+  # Asset and font declarations are added per-milestone as real assets are
+  # introduced (e.g., the brand fonts and icons in Milestone 0, Task 4).

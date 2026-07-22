@@ -1,0 +1,10 @@
+# Arabic-first localization (PRD: AR primary, EN secondary).
+# The TEMPLATE file is the Arabic one — English translates from it, not the
+# reverse. Output is generated into lib/l10n/generated/ (gitignored; created
+# automatically by `flutter run` / `flutter test` because pubspec sets
+# `generate: true`, or manually via `flutter gen-l10n`).
+arb-dir: lib/l10n/arb
+template-arb-file: app_ar.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+nullable-getter: false

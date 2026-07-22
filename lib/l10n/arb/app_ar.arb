@@ -1,0 +1,32 @@
+{
+  "@@locale": "ar",
+  "appTitle": "هِمّة",
+  "@appTitle": {"description": "The application name"},
+  "goalsTitle": "أهدافي",
+  "@goalsTitle": {"description": "Goal list screen title"},
+  "goalsEmptyTitle": "رحلتك تبدأ بهدف",
+  "@goalsEmptyTitle": {"description": "Empty state headline"},
+  "goalsEmptySubtitle": "هِمّة… كل يوم خطوة نحو أفضل نسخة منك",
+  "@goalsEmptySubtitle": {"description": "Empty state subtitle (brand motto)"},
+  "goalsErrorTitle": "تعذّر تحميل أهدافك",
+  "@goalsErrorTitle": {"description": "Error state headline"},
+  "goalsErrorSubtitle": "حدث خطأ غير متوقع. تحقّق ثم أعد المحاولة.",
+  "@goalsErrorSubtitle": {"description": "Error state subtitle"},
+  "retry": "إعادة المحاولة",
+  "@retry": {"description": "Retry button label"},
+  "goalProgress": "{pct}٪",
+  "@goalProgress": {
+    "description": "Goal progress percentage",
+    "placeholders": {"pct": {"type": "int"}}
+  },
+  "categoryWorship": "العبادة",
+  "categoryLearning": "التعلّم",
+  "categoryHealth": "الصحة",
+  "categoryCareer": "العمل",
+  "categoryRelationships": "العلاقات",
+  "categoryPersonalGrowth": "التطوير الذاتي",
+  "categoryProductivity": "الإنتاجية",
+  "priorityHigh": "أولوية عالية",
+  "priorityMedium": "أولوية متوسطة",
+  "priorityLow": "أولوية منخفضة"
+}

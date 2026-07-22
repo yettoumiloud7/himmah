@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "Himmah",
+  "goalsTitle": "My Goals",
+  "goalsEmptyTitle": "Your journey begins with a goal",
+  "goalsEmptySubtitle": "Himmah — every day, one step closer to your best self",
+  "goalsErrorTitle": "Couldn't load your goals",
+  "goalsErrorSubtitle": "Something unexpected happened. Check and try again.",
+  "retry": "Try again",
+  "goalProgress": "{pct}%",
+  "categoryWorship": "Worship",
+  "categoryLearning": "Learning",
+  "categoryHealth": "Health",
+  "categoryCareer": "Career",
+  "categoryRelationships": "Relationships",
+  "categoryPersonalGrowth": "Personal growth",
+  "categoryProductivity": "Productivity",
+  "priorityHigh": "High priority",
+  "priorityMedium": "Medium priority",
+  "priorityLow": "Low priority"
+}

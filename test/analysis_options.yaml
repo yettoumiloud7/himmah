@@ -1,0 +1,29 @@
+# Analyzer configuration for the TEST TREE ONLY.
+#
+# Inherits every rule from the root configuration — including the strict language
+# settings and the promoted error-level lints — then relaxes exactly three
+# const-preference lints, for one concrete technical reason:
+#
+#   Freezed emits each `@Assert(...)` as an `assert()` inside the generated
+#   `const` constructor. Our domain invariants necessarily call methods and read
+#   properties on their parameters (`title.trim().isNotEmpty`,
+#   `weekdays.every(...)`, `memberUids[0].compareTo(...)`). Such expressions are
+#   not const-evaluable, so those constructors — while legally declared `const` —
+#   cannot be *invoked* with `const`. Attempting it yields
+#   `const_eval_method_invocation` / `const_eval_property_access`.
+#
+#   That makes const-ness of an entity construction an accident of which
+#   invariants it happens to carry. Forcing test authors to track that per type
+#   adds friction and zero value: `const` in a test has no production-runtime
+#   impact whatsoever.
+#
+# Scope is deliberately minimal: these three rules, in `test/` only. Every other
+# rule — and all of `lib/` — remains fully strict.
+include: ../analysis_options.yaml
+
+linter:
+  rules:
+    prefer_const_constructors: false
+    prefer_const_constructors_in_immutables: false
+    prefer_const_literals_to_create_immutables: false
+    prefer_const_declarations: false
