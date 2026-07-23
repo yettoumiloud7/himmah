@@ -17,6 +17,12 @@ final watchActiveGoalsProvider = Provider<WatchActiveGoals>(
 /// directly: `AsyncLoading` (first frame), `AsyncError` (a `Failure`
 /// surfaced by the repository stream), `AsyncData` (possibly empty —
 /// the empty state is data, not an error).
+/// Automatic retry is disabled: repository stream errors are documented
+/// as non-transient (`FailureStream` — the stream closes after the first
+/// failure), so Riverpod 3's default backoff-retry would only flicker the
+/// UI between loading and error. Retry is the **user's explicit action**
+/// (the error state's button → `ref.invalidate`).
 final activeGoalsProvider = StreamProvider<List<Goal>>(
   (ref) => ref.watch(watchActiveGoalsProvider)(),
+  retry: (retryCount, error) => null,
 );

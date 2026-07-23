@@ -81,9 +81,10 @@ void main() {
       await pumpGoalList(
         tester,
         stream: (ref) => Stream.error(
-          const StorageFailure('box unreadable'),
+          const StorageFailure(message: 'box unreadable'),
         ),
       );
+      await tester.pump();
       await tester.pump();
 
       expect(find.text('تعذّر تحميل أهدافك'), findsOneWidget);
@@ -99,16 +100,18 @@ void main() {
         stream: (ref) {
           attempts++;
           return attempts == 1
-              ? Stream.error(const StorageFailure('transient'))
+              ? Stream.error(const StorageFailure(message: 'transient'))
               : Stream.value([goalFixture()]);
         },
       );
+      await tester.pump();
       await tester.pump();
       expect(find.text('تعذّر تحميل أهدافك'), findsOneWidget);
 
       await tester.tap(find.text('إعادة المحاولة'));
       await tester.pump(); // rebuild after invalidate
       await tester.pump(); // stream emission
+      await tester.pump(); // settle the data frame
 
       expect(find.byType(GoalCard), findsOneWidget);
       expect(find.text('تعذّر تحميل أهدافك'), findsNothing);

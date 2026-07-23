@@ -1,23 +1,41 @@
 {
   "@@locale": "ar",
   "appTitle": "هِمّة",
-  "@appTitle": {"description": "The application name"},
+  "@appTitle": {
+    "description": "The application name"
+  },
   "goalsTitle": "أهدافي",
-  "@goalsTitle": {"description": "Goal list screen title"},
+  "@goalsTitle": {
+    "description": "Goal list screen title"
+  },
   "goalsEmptyTitle": "رحلتك تبدأ بهدف",
-  "@goalsEmptyTitle": {"description": "Empty state headline"},
+  "@goalsEmptyTitle": {
+    "description": "Empty state headline"
+  },
   "goalsEmptySubtitle": "هِمّة… كل يوم خطوة نحو أفضل نسخة منك",
-  "@goalsEmptySubtitle": {"description": "Empty state subtitle (brand motto)"},
+  "@goalsEmptySubtitle": {
+    "description": "Empty state subtitle (brand motto)"
+  },
   "goalsErrorTitle": "تعذّر تحميل أهدافك",
-  "@goalsErrorTitle": {"description": "Error state headline"},
+  "@goalsErrorTitle": {
+    "description": "Error state headline"
+  },
   "goalsErrorSubtitle": "حدث خطأ غير متوقع. تحقّق ثم أعد المحاولة.",
-  "@goalsErrorSubtitle": {"description": "Error state subtitle"},
+  "@goalsErrorSubtitle": {
+    "description": "Error state subtitle"
+  },
   "retry": "إعادة المحاولة",
-  "@retry": {"description": "Retry button label"},
+  "@retry": {
+    "description": "Retry button label"
+  },
   "goalProgress": "{pct}٪",
   "@goalProgress": {
     "description": "Goal progress percentage",
-    "placeholders": {"pct": {"type": "int"}}
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
   },
   "categoryWorship": "العبادة",
   "categoryLearning": "التعلّم",
@@ -28,5 +46,40 @@
   "categoryProductivity": "الإنتاجية",
   "priorityHigh": "أولوية عالية",
   "priorityMedium": "أولوية متوسطة",
-  "priorityLow": "أولوية منخفضة"
+  "priorityLow": "أولوية منخفضة",
+  "addGoalTooltip": "إضافة هدف",
+  "newGoalTitle": "هدف جديد",
+  "editGoalTitle": "تعديل الهدف",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "delete": "حذف",
+  "fieldTitle": "عنوان الهدف",
+  "fieldTitleHint": "مثال: حفظ سورة الملك",
+  "fieldDescription": "وصف (اختياري)",
+  "fieldCategory": "المجال",
+  "fieldPriority": "الأولوية",
+  "fieldRecurrence": "التكرار",
+  "fieldStartDate": "تاريخ البداية",
+  "validationTitleRequired": "العنوان مطلوب",
+  "validationTitleTooLong": "العنوان طويل جداً (الحد ١٠٠ حرف)",
+  "validationDescriptionTooLong": "الوصف طويل جداً (الحد ٥٠٠ حرف)",
+  "validationWeekdaysRequired": "اختر يوماً واحداً على الأقل",
+  "recurrenceOneTime": "مرة واحدة",
+  "recurrenceDaily": "يومي",
+  "recurrenceWeekly": "أسبوعي",
+  "recurrenceMonthly": "شهري",
+  "weekdayMon": "الإثنين",
+  "weekdayTue": "الثلاثاء",
+  "weekdayWed": "الأربعاء",
+  "weekdayThu": "الخميس",
+  "weekdayFri": "الجمعة",
+  "weekdaySat": "السبت",
+  "weekdaySun": "الأحد",
+  "goalSaved": "تم حفظ الهدف",
+  "goalDeleted": "تم حذف الهدف",
+  "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+  "deleteFailed": "تعذّر الحذف. حاول مرة أخرى.",
+  "deleteConfirmTitle": "حذف الهدف؟",
+  "deleteConfirmMessage": "سيُحذف هذا الهدف من قائمتك. يمكن التراجع عبر إعادة إنشائه.",
+  "goalNotFound": "لم يُعثر على الهدف"
 }

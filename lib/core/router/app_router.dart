@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:himmah/features/goals/presentation/screens/goal_form_screen.dart';
 import 'package:himmah/features/goals/presentation/screens/goal_list_screen.dart';
 
 /// Route paths and names (ADR-004). Slices register their routes here as
@@ -12,6 +13,21 @@ abstract final class AppRoutes {
 
   /// Route name for [goals].
   static const String goalsName = 'goals';
+
+  /// Goal creation.
+  static const String newGoal = '/goals/new';
+
+  /// Route name for [newGoal].
+  static const String newGoalName = 'newGoal';
+
+  /// Goal editing, parameterized by `goalId`.
+  static const String editGoal = '/goals/:goalId/edit';
+
+  /// Route name for [editGoal].
+  static const String editGoalName = 'editGoal';
+
+  /// Builds the concrete edit location for [goalId].
+  static String editGoalPath(String goalId) => '/goals/$goalId/edit';
 }
 
 /// The application router. A provider (not a global) so tests and future
@@ -24,6 +40,18 @@ final appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.goals,
         name: AppRoutes.goalsName,
         builder: (context, state) => const GoalListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.newGoal,
+        name: AppRoutes.newGoalName,
+        builder: (context, state) => const GoalFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.editGoal,
+        name: AppRoutes.editGoalName,
+        builder: (context, state) => GoalFormScreen(
+          goalId: state.pathParameters['goalId'],
+        ),
       ),
     ],
   ),
