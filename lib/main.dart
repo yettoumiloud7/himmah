@@ -28,6 +28,8 @@ Future<void> main() async {
   // own boxes as they ship; the sync engine (Milestone 4) opens the rest.
   final goalsBox =
       await Hive.openBox<GoalDto>(HiveBoxNames.goals(_localUid));
+  final goalLogsBox =
+      await Hive.openLazyBox<GoalLogDto>(HiveBoxNames.goalLogs(_localUid));
   final syncQueueBox =
       await Hive.openBox<SyncOperation>(HiveBoxNames.syncQueue(_localUid));
 
@@ -36,6 +38,7 @@ Future<void> main() async {
       overrides: [
         currentUidProvider.overrideWithValue(_localUid),
         goalBoxProvider.overrideWithValue(goalsBox),
+        goalLogBoxProvider.overrideWithValue(goalLogsBox),
         syncQueueBoxProvider.overrideWithValue(syncQueueBox),
       ],
       child: const HimmahApp(),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:himmah/features/goals/presentation/screens/goal_details_screen.dart';
 import 'package:himmah/features/goals/presentation/screens/goal_form_screen.dart';
 import 'package:himmah/features/goals/presentation/screens/goal_list_screen.dart';
 
@@ -19,6 +20,15 @@ abstract final class AppRoutes {
 
   /// Route name for [newGoal].
   static const String newGoalName = 'newGoal';
+
+  /// Goal details, parameterized by `goalId`.
+  static const String goalDetails = '/goals/:goalId';
+
+  /// Route name for [goalDetails].
+  static const String goalDetailsName = 'goalDetails';
+
+  /// Builds the concrete details location for [goalId].
+  static String goalDetailsPath(String goalId) => '/goals/$goalId';
 
   /// Goal editing, parameterized by `goalId`.
   static const String editGoal = '/goals/:goalId/edit';
@@ -45,6 +55,15 @@ final appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.newGoal,
         name: AppRoutes.newGoalName,
         builder: (context, state) => const GoalFormScreen(),
+      ),
+      // Declared before the parameterized details route so '/goals/new'
+      // is never captured as a goalId.
+      GoRoute(
+        path: AppRoutes.goalDetails,
+        name: AppRoutes.goalDetailsName,
+        builder: (context, state) => GoalDetailsScreen(
+          goalId: state.pathParameters['goalId']!,
+        ),
       ),
       GoRoute(
         path: AppRoutes.editGoal,

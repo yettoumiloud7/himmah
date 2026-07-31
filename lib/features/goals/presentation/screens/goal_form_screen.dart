@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:himmah/core/router/app_router.dart';
 import 'package:himmah/core/utils/local_date.dart';
 import 'package:himmah/features/goals/domain/entities/goal.dart';
 import 'package:himmah/features/goals/domain/entities/goal_enums.dart';
@@ -210,7 +211,9 @@ class _GoalFormViewState extends ConsumerState<_GoalFormView> {
     result.fold(
       onSuccess: (_) {
         _showMessage(l10n.goalDeleted);
-        context.pop();
+        // Return to the list rather than popping: the details screen
+        // beneath this form is showing the goal that no longer exists.
+        context.go(AppRoutes.goals);
       },
       onFailure: (_) => _showMessage(l10n.deleteFailed),
     );

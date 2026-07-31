@@ -9,28 +9,48 @@ import 'package:himmah/features/goals/domain/entities/recurrence.dart';
 import 'package:himmah/features/goals/domain/repositories/goal_repository.dart';
 import 'package:himmah/features/goals/presentation/widgets/goal_card.dart';
 
+import '../../../helpers/fake_goal_log_repository.dart';
 import '../../../helpers/fake_goal_repository.dart';
+import '../../../helpers/fixed_domain_clock.dart';
 import '../../../helpers/sequential_id_generator.dart';
 import '../../../helpers/test_fixtures.dart';
 
 /// Boots the real app (router, theme, Arabic locale) with only the
 /// storage boundary faked — so these flows exercise the genuine
 /// navigation, use cases, and validation stack.
-Future<FakeGoalRepository> pumpApp(WidgetTester tester) async {
-  final repository = FakeGoalRepository();
-  addTearDown(repository.dispose);
+Future<FakeGoalRepository> pumpApp(
+  WidgetTester tester, {
+  FakeGoalRepository? repository,
+}) async {
+  final goals = repository ?? FakeGoalRepository();
+  final logs = FakeGoalLogRepository();
+  addTearDown(goals.dispose);
+  addTearDown(logs.dispose);
 
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        goalRepositoryProvider.overrideWithValue(repository),
+        goalRepositoryProvider.overrideWithValue(goals),
+        // Details (reachable from the list) watches the log stream.
+        goalLogRepositoryProvider.overrideWithValue(logs),
         idGeneratorProvider.overrideWithValue(SequentialIdGenerator()),
+        domainClockProvider.overrideWithValue(
+          FixedDomainClock(DateTime.utc(2026, 7, 20, 9)),
+        ),
       ],
       child: const HimmahApp(),
     ),
   );
   await tester.pumpAndSettle();
-  return repository;
+  return goals;
+}
+
+/// Card tap now opens details (Slice 3); the form is one step further in.
+Future<void> openEditForm(WidgetTester tester) async {
+  await tester.tap(find.byType(GoalCard));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(Icons.edit_outlined));
+  await tester.pumpAndSettle();
 }
 
 Future<void> openCreateForm(WidgetTester tester) async {
@@ -177,51 +197,29 @@ void main() {
   });
 
   group('Edit goal', () {
-    testWidgets('tapping a card opens the form prefilled', (tester) async {
-      final repository = FakeGoalRepository();
-      addTearDown(repository.dispose);
-      repository.seed([
-        goalFixture(id: 'g1').copyWith(
-          title: 'قراءة القرآن',
-          category: GoalCategory.learning,
-          priority: GoalPriority.high,
-        ),
-      ]);
+    testWidgets('reaching edit through details prefills the form',
+        (tester) async {
+      final repository = FakeGoalRepository()
+        ..seed([
+          goalFixture(id: 'g1').copyWith(
+            title: 'قراءة القرآن',
+            category: GoalCategory.learning,
+            priority: GoalPriority.high,
+          ),
+        ]);
+      await pumpApp(tester, repository: repository);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            goalRepositoryProvider.overrideWithValue(repository),
-          ],
-          child: const HimmahApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byType(GoalCard));
-      await tester.pumpAndSettle();
+      await openEditForm(tester);
 
       expect(find.text('تعديل الهدف'), findsOneWidget);
-      expect(find.text('قراءة القرآن'), findsOneWidget);
+      expect(find.text('قراءة القرآن'), findsWidgets);
     });
 
-    testWidgets('editing the title persists and updates the list',
-        (tester) async {
-      final repository = FakeGoalRepository();
-      addTearDown(repository.dispose);
-      repository.seed([goalFixture(id: 'g1').copyWith(title: 'قديم')]);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            goalRepositoryProvider.overrideWithValue(repository),
-          ],
-          child: const HimmahApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(GoalCard));
-      await tester.pumpAndSettle();
+    testWidgets('editing the title persists and propagates', (tester) async {
+      final repository = FakeGoalRepository()
+        ..seed([goalFixture(id: 'g1').copyWith(title: 'قديم')]);
+      await pumpApp(tester, repository: repository);
+      await openEditForm(tester);
 
       await tester.enterText(find.byType(TextFormField).first, 'جديد');
       await tester.tap(find.text('حفظ'));
@@ -233,7 +231,7 @@ void main() {
         'g1',
         reason: 'editing must not mint a new identity',
       );
-      expect(find.text('جديد'), findsOneWidget);
+      expect(find.text('جديد'), findsWidgets);
     });
   });
 
@@ -241,23 +239,10 @@ void main() {
     Future<FakeGoalRepository> openEditForSeededGoal(
       WidgetTester tester,
     ) async {
-      final repository = FakeGoalRepository();
-      addTearDown(repository.dispose);
-      repository.seed([
-        goalFixture(id: 'g1').copyWith(title: 'هدف قابل للحذف'),
-      ]);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            goalRepositoryProvider.overrideWithValue(repository),
-          ],
-          child: const HimmahApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(GoalCard));
-      await tester.pumpAndSettle();
+      final repository = FakeGoalRepository()
+        ..seed([goalFixture(id: 'g1').copyWith(title: 'هدف قابل للحذف')]);
+      await pumpApp(tester, repository: repository);
+      await openEditForm(tester);
       await tester.tap(find.byIcon(Icons.delete_outline));
       await tester.pumpAndSettle();
       return repository;

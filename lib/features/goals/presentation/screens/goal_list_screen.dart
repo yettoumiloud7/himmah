@@ -50,7 +50,7 @@ class GoalListScreen extends ConsumerWidget {
                     return GoalCard(
                       goal: goal,
                       onTap: () => context.push(
-                        AppRoutes.editGoalPath(goal.id),
+                        AppRoutes.goalDetailsPath(goal.id),
                       ),
                     );
                   },

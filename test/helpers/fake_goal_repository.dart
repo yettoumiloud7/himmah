@@ -18,9 +18,13 @@ class FakeGoalRepository implements GoalRepository {
   /// Fails the next command with [failure] when set (error-path tests).
   Failure? failNextWith;
 
+  /// Currently stored, non-deleted goals of any lifecycle.
+  List<Goal> get live =>
+      _goals.values.where((g) => !g.meta.isDeleted).toList(growable: false);
+
   /// Currently stored, non-deleted, active goals.
-  List<Goal> get active => _goals.values
-      .where((g) => !g.meta.isDeleted && g.lifecycle == Lifecycle.active)
+  List<Goal> get active => live
+      .where((g) => g.lifecycle == Lifecycle.active)
       .toList(growable: false);
 
   /// Seeds storage without emitting a change event.
@@ -33,7 +37,7 @@ class FakeGoalRepository implements GoalRepository {
   /// Releases the change stream.
   Future<void> dispose() => _changes.close();
 
-  void _emit() => _changes.add(active);
+  void _emit() => _changes.add(live);
 
   Failure? _takeFailure() {
     final failure = failNextWith;
@@ -42,10 +46,18 @@ class FakeGoalRepository implements GoalRepository {
   }
 
   @override
-  Stream<List<Goal>> watchActiveGoals() async* {
-    yield active;
-    yield* _changes.stream;
-  }
+  Stream<List<Goal>> watchActiveGoals() => _watchAll().map(
+        (goals) => goals
+            .where((g) => g.lifecycle == Lifecycle.active)
+            .toList(growable: false),
+      );
+
+  /// Every live goal, now and on each change.
+  Stream<List<Goal>> _watchAll() => Stream<List<Goal>>.multi((controller) {
+        controller.add(live);
+        final subscription = _changes.stream.listen(controller.add);
+        controller.onCancel = subscription.cancel;
+      });
 
   @override
   Stream<List<Goal>> watchGoalsDueOn(LocalDate date) =>
@@ -54,7 +66,7 @@ class FakeGoalRepository implements GoalRepository {
       );
 
   @override
-  Stream<Goal> watchGoal(String goalId) => watchActiveGoals()
+  Stream<Goal> watchGoal(String goalId) => _watchAll()
       .map((goals) => goals.where((g) => g.id == goalId))
       .where((matches) => matches.isNotEmpty)
       .map((matches) => matches.first);

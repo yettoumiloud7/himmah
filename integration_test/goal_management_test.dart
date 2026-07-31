@@ -7,6 +7,7 @@ import 'package:himmah/core/constants/hive_type_ids.dart';
 import 'package:himmah/core/di/providers.dart';
 import 'package:himmah/core/sync/sync_operation.dart';
 import 'package:himmah/features/goals/data/models/goal_dto.dart';
+import 'package:himmah/features/goals/data/models/goal_log_dto.dart';
 import 'package:himmah/features/goals/presentation/widgets/goal_card.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -20,12 +21,16 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late Box<GoalDto> goalsBox;
+  late LazyBox<GoalLogDto> goalLogsBox;
   late Box<SyncOperation> queueBox;
 
   setUpAll(() async {
     await Hive.initFlutter();
     if (!Hive.isAdapterRegistered(HiveTypeIds.goal)) {
       Hive.registerAdapter(GoalDtoAdapter());
+    }
+    if (!Hive.isAdapterRegistered(HiveTypeIds.goalLog)) {
+      Hive.registerAdapter(GoalLogDtoAdapter());
     }
     if (!Hive.isAdapterRegistered(HiveTypeIds.syncOperation)) {
       Hive.registerAdapter(SyncOperationAdapter());
@@ -35,13 +40,16 @@ void main() {
   setUp(() async {
     // Isolated stores per test — real Hive, clean slate.
     goalsBox = await Hive.openBox<GoalDto>('it_goals');
+    goalLogsBox = await Hive.openLazyBox<GoalLogDto>('it_goal_logs');
     queueBox = await Hive.openBox<SyncOperation>('it_queue');
     await goalsBox.clear();
+    await goalLogsBox.clear();
     await queueBox.clear();
   });
 
   tearDown(() async {
     await goalsBox.close();
+    await goalLogsBox.close();
     await queueBox.close();
   });
 
@@ -51,6 +59,7 @@ void main() {
         overrides: [
           currentUidProvider.overrideWithValue('integration'),
           goalBoxProvider.overrideWithValue(goalsBox),
+          goalLogBoxProvider.overrideWithValue(goalLogsBox),
           syncQueueBoxProvider.overrideWithValue(queueBox),
         ],
         child: const HimmahApp(),
@@ -87,8 +96,15 @@ void main() {
     expect(queueBox.length, 1);
     expect(queueBox.values.single.opType, SyncOpType.create);
 
-    // 5. Edit it.
+    // 5. Open details, log today's completion, then edit.
     await tester.tap(find.byType(GoalCard));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('سجّل إنجاز اليوم'));
+    await tester.pumpAndSettle();
+    expect(goalLogsBox.length, 1, reason: 'log persisted to Hive');
+    expect(find.textContaining('أُنجز اليوم'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextFormField).first,
@@ -102,6 +118,8 @@ void main() {
 
     // 6. Delete it — tombstoned, not erased.
     await tester.tap(find.byType(GoalCard));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();

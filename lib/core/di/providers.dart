@@ -12,7 +12,10 @@ import 'package:himmah/core/sync/sync_operation.dart';
 import 'package:himmah/core/sync/sync_queue.dart';
 import 'package:himmah/core/utils/id_generator.dart';
 import 'package:himmah/features/goals/data/models/goal_dto.dart';
+import 'package:himmah/features/goals/data/models/goal_log_dto.dart';
+import 'package:himmah/features/goals/data/repositories/goal_log_repository_impl.dart';
 import 'package:himmah/features/goals/data/repositories/goal_repository_impl.dart';
+import 'package:himmah/features/goals/domain/repositories/goal_log_repository.dart';
 import 'package:himmah/features/goals/domain/repositories/goal_repository.dart';
 
 
@@ -25,6 +28,13 @@ final currentUidProvider = Provider<String>(
 
 /// The user's goals box — opened in `main()` before `runApp`.
 final goalBoxProvider = Provider<Box<GoalDto>>(
+  (_) => throw UnimplementedError('bound in main()'),
+);
+
+/// The user's goal-log history box — opened in `main()`. A LazyBox:
+/// history grows without bound, so values load on demand (Database
+/// Architecture §2.7, memory-flat law).
+final goalLogBoxProvider = Provider<LazyBox<GoalLogDto>>(
   (_) => throw UnimplementedError('bound in main()'),
 );
 
@@ -46,6 +56,15 @@ final idGeneratorProvider = Provider<IdGenerator>(
 /// The domain's time port — domain logic never calls `DateTime.now()`.
 final domainClockProvider = Provider<DomainClock>(
   (_) => const SystemDomainClock(),
+);
+
+/// The goal-log repository over the user's real local stores.
+final goalLogRepositoryProvider = Provider<GoalLogRepository>(
+  (ref) => GoalLogRepositoryImpl(
+    box: ref.watch(goalLogBoxProvider),
+    syncQueue: ref.watch(syncQueueProvider),
+    idGenerator: ref.watch(idGeneratorProvider),
+  ),
 );
 
 /// The goals repository over the user's real local stores.

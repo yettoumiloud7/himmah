@@ -81,5 +81,47 @@
   "deleteFailed": "تعذّر الحذف. حاول مرة أخرى.",
   "deleteConfirmTitle": "حذف الهدف؟",
   "deleteConfirmMessage": "سيُحذف هذا الهدف من قائمتك. يمكن التراجع عبر إعادة إنشائه.",
-  "goalNotFound": "لم يُعثر على الهدف"
+  "goalNotFound": "لم يُعثر على الهدف",
+  "edit": "تعديل",
+  "archive": "أرشفة",
+  "unarchive": "إلغاء الأرشفة",
+  "archivedBadge": "مؤرشف",
+  "sectionSchedule": "الجدولة",
+  "sectionProgress": "التقدّم",
+  "sectionActivity": "النشاط الأخير",
+  "markTodayDone": "سجّل إنجاز اليوم",
+  "todayDone": "أُنجز اليوم",
+  "undo": "تراجع",
+  "noActivityYet": "لا يوجد نشاط بعد",
+  "fieldDeadline": "الموعد النهائي",
+  "noDeadline": "بدون موعد نهائي",
+  "recurrenceQuarterly": "ربع سنوي",
+  "recurrenceYearly": "سنوي",
+  "recurrenceWeeklyOn": "أسبوعي: {days}",
+  "@recurrenceWeeklyOn": {
+    "description": "Weekly recurrence with the selected day names",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "recurrenceMonthlyOn": "شهري: يوم {day}",
+  "@recurrenceMonthlyOn": {
+    "description": "Monthly recurrence with the day of month",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "statusCompleted": "مكتمل",
+  "statusPartial": "جزئي",
+  "statusSkipped": "متروك",
+  "logSaved": "تم تسجيل الإنجاز",
+  "logUndone": "تم التراجع عن التسجيل",
+  "logFailed": "تعذّر التسجيل. حاول مرة أخرى.",
+  "goalArchived": "تمت أرشفة الهدف",
+  "goalUnarchived": "تمت استعادة الهدف",
+  "archiveFailed": "تعذّرت العملية. حاول مرة أخرى."
 }
